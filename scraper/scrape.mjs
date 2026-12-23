@@ -162,7 +162,7 @@ async function main() {
           if (e.date < min || e.date > max) continue;
           const key = `${e.date}|${norm(e.titre)}`;
           if (!evenements.has(key)) {
-            evenements.set(key, { ...e, source: src.nom });
+            evenements.set(key, { ...e, lieu: e.lieu || src.lieu || '', ville: e.ville || src.ville || '', source: src.nom });
             nb += 1;
           }
         }

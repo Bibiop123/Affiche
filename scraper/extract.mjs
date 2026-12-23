@@ -18,6 +18,7 @@ export function norm(s) {
 }
 
 const pad = (n) => String(n).padStart(2, '0');
+const decode = (s) => (s && s.includes('&') ? cheerio.load(`<p>${s}</p>`)('p').text() : s);
 const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 
 // Ajoute des espaces autour de chaque élément pour que les textes ne se collent pas.
@@ -76,7 +77,7 @@ export function extractJsonLd(html, pageUrl) {
         url = pageUrl;
       }
       return {
-        titre: clean(e.name),
+        titre: decode(clean(e.name)),
         date: /^\d{4}-\d{2}-\d{2}/.test(start) ? start.slice(0, 10) : '',
         heure: /T\d{2}:\d{2}/.test(start) ? start.slice(11, 16) : '',
         fin: /^\d{4}-\d{2}-\d{2}/.test(end) ? end.slice(0, 10) : '',
@@ -144,8 +145,10 @@ export function extractCards(html, pageUrl, today = new Date(), opts = {}) {
     const href = $(a).attr('href') || '';
     if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
     if (lien && !lien.test(href)) return;
-    const titre = cleanTitle(clean($(a).text()));
-    if (titre.length < 3 || titre.length > 140 || JUNK.test(titre)) return;
+    let titre = cleanTitle(clean($(a).text()));
+    if (titre.length > 140) return;
+    // Lien sans texte utile (image, « En savoir plus ») : le titre sera pris dans la carte
+    const needTitle = titre.length < 3 || JUNK.test(titre);
     let node = $(a);
     for (let i = 0; i < 5; i += 1) {
       const txt = clean(node.text());
@@ -154,6 +157,10 @@ export function extractCards(html, pageUrl, today = new Date(), opts = {}) {
       const hrefs = new Set(node.find('a[href]').map((_, x) => $(x).attr('href')).get());
       if (hrefs.size > 3) return;
       const date = findDate(txt, today);
+      if (date && needTitle) {
+        titre = cleanTitle(clean(node.find('h1, h2, h3, h4').first().text()));
+        if (titre.length < 3 || titre.length > 140) return;
+      }
       if (date) {
         let url;
         try {

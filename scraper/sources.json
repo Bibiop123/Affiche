@@ -14,7 +14,9 @@
       "urls": [
         "https://www.la-belle-electrique.com/fr/programmation"
       ],
-      "lien": "/fr/agenda/"
+      "lien": "/fr/agenda/",
+      "lieu": "La Belle Électrique",
+      "ville": "Grenoble"
     }
   ],
   "festivals": [
