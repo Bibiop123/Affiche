@@ -1,0 +1,6 @@
+node_modules/
+android/
+ios/
+.expo/
+scraper/node_modules/
+scraper/debug/

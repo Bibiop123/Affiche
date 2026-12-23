@@ -1,0 +1,41 @@
+name: Concerts
+
+on:
+  schedule:
+    - cron: '17 3 * * *'   # chaque nuit vers 4 h (heure de Paris)
+  workflow_dispatch:        # bouton « Run workflow » pour lancer à la main
+
+permissions:
+  contents: write
+
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Installer
+        run: npm install --prefix scraper --no-audit --no-fund
+
+      - name: Collecter concerts et culture
+        run: node scraper/scrape.mjs
+
+      - name: Garder les pages lues (pour corriger un extracteur)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-lues
+          path: scraper/debug
+          retention-days: 3
+
+      - name: Publier les données
+        run: |
+          git config user.name "affiche-bot"
+          git config user.email "affiche-bot@users.noreply.github.com"
+          git add data/concerts.json data/culture.json
+          git diff --cached --quiet || git commit -m "Agenda du $(date +%F)"
+          git push

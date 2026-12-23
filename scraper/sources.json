@@ -1,0 +1,137 @@
+{
+  "_aide": "Liste des sources lues chaque nuit. 'zone' : grenoble (onglet principal) ou alentours (onglet Lyon · Chambéry · alentours). Pour ajouter une source : copie un bloc, change le nom, les adresses et la zone. Rubrique 'culture' : type expo ou spectacle.",
+  "agendas": [
+    {
+      "nom": "Songkick – Grenoble et alentours",
+      "zone": "grenoble",
+      "urls": [
+        "https://www.songkick.com/fr/metro-areas/28876-france-grenoble",
+        "https://www.songkick.com/fr/metro-areas/28876-france-grenoble?page=2",
+        "https://www.songkick.com/fr/metro-areas/28876-france-grenoble?page=3"
+      ]
+    },
+    {
+      "nom": "JDS – Concerts en Isère",
+      "zone": "grenoble",
+      "urls": [
+        "https://www.jds.fr/isere/agenda/musique-et-concerts-96_B",
+        "https://www.jds.fr/grenoble/agenda/musique-et-concerts-96_B"
+      ]
+    },
+    {
+      "nom": "La Belle Électrique",
+      "zone": "grenoble",
+      "urls": [
+        "https://www.la-belle-electrique.com/fr"
+      ]
+    },
+    {
+      "nom": "Songkick – Lyon et alentours",
+      "zone": "alentours",
+      "urls": [
+        "https://www.songkick.com/fr/metro-areas/28889-france-lyon",
+        "https://www.songkick.com/fr/metro-areas/28889-france-lyon?page=2",
+        "https://www.songkick.com/fr/metro-areas/28889-france-lyon?page=3",
+        "https://www.songkick.com/fr/metro-areas/28889-france-lyon?page=4",
+        "https://www.songkick.com/fr/metro-areas/28889-france-lyon?page=5",
+        "https://www.songkick.com/fr/metro-areas/28889-france-lyon?page=6"
+      ]
+    },
+    {
+      "nom": "Songkick – Chambéry et alentours",
+      "zone": "alentours",
+      "urls": [
+        "https://www.songkick.com/fr/metro-areas/61301-france-chambery",
+        "https://www.songkick.com/fr/metro-areas/61301-france-chambery?page=2"
+      ]
+    }
+  ],
+  "festivals": [
+    {
+      "nom": "Cabaret Frappé",
+      "ville": "Grenoble",
+      "dates": "Juillet",
+      "url": "https://www.jds.fr/grenoble/manifestations/festival/cabaret-frappe-1539760_A",
+      "zone": "grenoble"
+    },
+    {
+      "nom": "Musilac",
+      "ville": "Aix-les-Bains",
+      "dates": "8 au 11 juillet 2027",
+      "url": "https://www.musilac.com",
+      "zone": "alentours"
+    },
+    {
+      "nom": "Jazz à Vienne",
+      "ville": "Vienne",
+      "dates": "Fin juin – mi-juillet",
+      "url": "https://www.jazzavienne.com",
+      "zone": "alentours"
+    },
+    {
+      "nom": "Les Nuits de Fourvière",
+      "ville": "Lyon",
+      "dates": "Juin – juillet",
+      "url": "https://www.nuitsdefourviere.com",
+      "zone": "alentours"
+    },
+    {
+      "nom": "Nuits sonores",
+      "ville": "Lyon",
+      "dates": "Mai",
+      "url": "https://www.nuits-sonores.com",
+      "zone": "alentours"
+    },
+    {
+      "nom": "Le Grand Son",
+      "ville": "Saint-Pierre-de-Chartreuse",
+      "dates": "Juillet",
+      "url": "https://www.legrandson.fr",
+      "zone": "grenoble"
+    }
+  ],
+  "culture": [
+    {
+      "nom": "JDS – Expositions à Grenoble",
+      "type": "expo",
+      "urls": [
+        "https://www.jds.fr/grenoble/agenda/expositions-471_B"
+      ]
+    },
+    {
+      "nom": "Musées de l'Isère – Expositions",
+      "type": "expo",
+      "urls": [
+        "https://musees.isere.fr/liste-expositions"
+      ]
+    },
+    {
+      "nom": "JDS – Théâtre à Grenoble",
+      "type": "spectacle",
+      "urls": [
+        "https://www.jds.fr/grenoble/agenda/theatre-23_B"
+      ]
+    },
+    {
+      "nom": "JDS – Danse à Grenoble",
+      "type": "spectacle",
+      "urls": [
+        "https://www.jds.fr/grenoble/agenda/danse-35_B"
+      ]
+    },
+    {
+      "nom": "JDS – Humour à Grenoble",
+      "type": "spectacle",
+      "urls": [
+        "https://www.jds.fr/grenoble/agenda/humour-comedie-22_B"
+      ]
+    },
+    {
+      "nom": "MC2 Grenoble",
+      "type": "spectacle",
+      "urls": [
+        "https://www.mc2grenoble.fr/programmation/"
+      ]
+    }
+  ]
+}
