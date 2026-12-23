@@ -420,7 +420,6 @@ export default function App() {
   const [detail, setDetail] = useState(null);
   const [concertsData, setConcertsData] = useState(null);
   const [concertsErr, setConcertsErr] = useState(false);
-  const [zone, setZone] = useState('grenoble');
   const [cultureData, setCultureData] = useState(null);
   const [cultureView, setCultureView] = useState('expos');
   const busy = useRef(false);
@@ -755,29 +754,10 @@ export default function App() {
 
       {tab === 'concerts' ? (
         <>
-        <View style={s.filters}>
-          {[
-            ['grenoble', 'Grenoble'],
-            ['alentours', 'Lyon · Chambéry · alentours'],
-          ].map(([k, label]) => {
-            const n = matched.concerts.filter((c) => c.zone === k).length;
-            return (
-              <Pressable key={k} onPress={() => setZone(k)} style={[s.chip, zone === k && s.chipOn]}>
-                <Text style={[s.chipText, zone === k && { color: C.bg }]}>
-                  {label}{n ? ` (${n})` : ''}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
         <SectionList
           sections={[
-            { title: 'Festivals proches', key: 'f', data: zone === 'grenoble' ? matched.festivals : [] },
-            {
-              title: zone === 'grenoble' ? 'Concerts à Grenoble et autour' : 'Concerts plus loin',
-              key: 'c',
-              data: matched.concerts.filter((c) => c.zone === zone),
-            },
+            { title: 'Festivals proches', key: 'f', data: matched.festivals },
+            { title: 'Concerts à Grenoble et autour', key: 'c', data: matched.concerts },
           ].filter((sec) => sec.data.length)}
           keyExtractor={(item, i) => `${item.url || item.nom}-${item.date || ''}-${i}`}
           renderItem={({ item, section }) =>
@@ -794,9 +774,7 @@ export default function App() {
               {concertsErr && !concertsData
                 ? "Impossible de lire l'agenda des concerts pour l'instant."
                 : artists.length
-                ? zone === 'grenoble'
-                  ? 'Aucun concert ni festival trouvé pour tes artistes autour de Grenoble.'
-                  : 'Aucun concert trouvé pour tes artistes à Lyon, Chambéry et alentours.'
+                ? 'Aucun concert ni festival trouvé pour tes artistes autour de Grenoble.'
                 : 'Suis des artistes pour voir leurs concerts ici.'}
             </Text>
           }

@@ -34,7 +34,7 @@ Ajouter une salle, un festival ou un lieu culturel : modifie `scraper/sources.js
   badges NOUVEAU (14 jours) et « DANS X J », toucher une sortie l'ouvre dans Deezer
 - Mise à jour automatique à l'ouverture si la dernière date de plus de 6 h, ou en tirant la liste vers le bas
 - **Artistes** : fiche avec la discographie, « Ne plus suivre » (ou appui long), export / import de sauvegarde
-- **Concerts** : onglet Grenoble (festivals proches + concerts de l'agglo) et onglet Lyon · Chambéry · alentours ; toucher ouvre la page
+- **Concerts** : festivals proches + concerts de Grenoble et autour ; toucher ouvre la page
 - **Culture** : Expos (en ce moment / bientôt, badges NOUVEAU et DERNIERS JOURS), Spectacles (théâtre, danse, humour, MC2 : cette semaine / dans le mois / plus tard) et fiche des Musées
 - Sur la fiche d'un artiste : « Autres façons d'écrire son nom » si une date passe à travers
 - Ta liste d'artistes reste sur le téléphone : pas de compte

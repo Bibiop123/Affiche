@@ -51,7 +51,7 @@ export function matchConcerts(data, artists, today) {
     const who = pats
       .filter(({ p }) => p.some((n) => has(main, n) || (n.length >= 4 && has(extra, n))))
       .map((x) => x.name);
-    if (who.length) concerts.push({ ...e, zone: e.zone || 'grenoble', qui: who });
+    if (who.length) concerts.push({ ...e, qui: who });
   }
 
   // Un même concert vu par deux sources : on garde le premier (même jour, même lieu ou même artiste)

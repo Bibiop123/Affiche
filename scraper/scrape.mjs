@@ -8,8 +8,7 @@ import { extractCards, extractJsonLd, lineupLinks, norm, pageText } from './extr
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
 const debugDir = path.join(here, 'debug');
-const UA =
-  'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
+const UA = 'AfficheBot/1.0 (agenda perso; +https://github.com/Bibiop123/Affiche)';
 
 const pad = (n) => String(n).padStart(2, '0');
 const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -28,6 +27,23 @@ async function fetchHtml(url, debugName) {
 }
 
 const slug = (s) => norm(s).replace(/ /g, '-').slice(0, 50);
+
+// Données structurées + texte des cartes : on garde le plus complet des deux.
+function extractAll(html, url, today) {
+  const ld = extractJsonLd(html, url);
+  const cards = extractCards(html, url, today);
+  if (cards.length <= ld.length) return { evs: ld, methode: ld.length ? 'données structurées' : 'rien trouvé' };
+  const seen = new Set(ld.map((e) => norm(e.titre)));
+  const merged = [...ld, ...cards.filter((e) => !seen.has(norm(e.titre)))];
+  return { evs: merged, methode: ld.length ? 'données structurées + cartes' : 'texte des cartes' };
+}
+
+// Diagnostic : pour une source vide, on garde la page dans data/diagnostic/ pour adapter la lecture.
+async function keepDiagnostic(name, html, info = '') {
+  const dir = path.join(root, 'data', 'diagnostic');
+  await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(path.join(dir, `${name}.html`), html ? html.slice(0, 400000) : `Pas de page : ${info}`);
+}
 
 // --- Culture : expositions et spectacles (pas filtrés par artiste) ---
 async function collectCulture(cfg, today, min) {
@@ -56,12 +72,8 @@ async function collectCulture(cfg, today, min) {
     for (const [i, url] of src.urls.entries()) {
       try {
         const html = await fetchHtml(url, `culture-${slug(src.nom)}-${i + 1}`);
-        let evs = extractJsonLd(html, url);
-        let m = 'données structurées';
-        if (!evs.length) {
-          evs = extractCards(html, url, today);
-          m = 'texte des cartes';
-        }
+        const { evs, methode: m } = extractAll(html, url, today);
+        if (!evs.length) await keepDiagnostic(`${slug(src.nom)}-${i + 1}`, html);
         methode = methode || m;
         for (const e of evs) {
           if (src.type === 'expo') {
@@ -103,6 +115,7 @@ async function collectCulture(cfg, today, min) {
 async function main() {
   const cfg = JSON.parse(await fs.readFile(path.join(here, 'sources.json'), 'utf8'));
   await fs.mkdir(debugDir, { recursive: true });
+  await fs.rm(path.join(root, 'data', 'diagnostic'), { recursive: true, force: true });
   const today = new Date();
   const min = ymd(today);
   const maxD = new Date(today);
@@ -120,18 +133,14 @@ async function main() {
     for (const [i, url] of src.urls.entries()) {
       try {
         const html = await fetchHtml(url, `${slug(src.nom)}-${i + 1}`);
-        let evs = extractJsonLd(html, url);
-        let m = 'données structurées';
-        if (!evs.length) {
-          evs = extractCards(html, url, today);
-          m = 'texte des cartes';
-        }
+        const { evs, methode: m } = extractAll(html, url, today);
+        if (!evs.length) await keepDiagnostic(`culture-${slug(src.nom)}-${i + 1}`, html);
         methode = methode || m;
         for (const e of evs) {
           if (e.date < min || e.date > max) continue;
           const key = `${e.date}|${norm(e.titre)}`;
           if (!evenements.has(key)) {
-            evenements.set(key, { ...e, source: src.nom, zone: src.zone || 'grenoble' });
+            evenements.set(key, { ...e, source: src.nom });
             nb += 1;
           }
         }
@@ -140,7 +149,7 @@ async function main() {
       }
       await wait(1500);
     }
-    rapport.push({ nom: src.nom, zone: src.zone || 'grenoble', nb, methode, erreurs });
+    rapport.push({ nom: src.nom, nb, methode, erreurs });
     console.log(`[agenda] ${src.nom} : ${nb} évènements (${methode || 'aucune méthode'})`);
     erreurs.forEach((x) => console.log(`   ⚠ ${x}`));
   }
@@ -150,15 +159,17 @@ async function main() {
   for (const f of cfg.festivals || []) {
     const erreurs = [];
     let texte = '';
+    let firstHtml = '';
     const urls = [f.url];
     try {
       const html = await fetchHtml(f.url, `festival-${slug(f.nom)}`);
+      firstHtml = html;
       texte += pageText(html);
       urls.push(...lineupLinks(html, f.url));
       for (const e of extractJsonLd(html, f.url)) {
         if (e.date >= min && e.date <= max) {
           const key = `${e.date}|${norm(e.titre)}`;
-          if (!evenements.has(key)) evenements.set(key, { ...e, source: f.nom, festival: f.nom, zone: f.zone || 'alentours' });
+          if (!evenements.has(key)) evenements.set(key, { ...e, source: f.nom, festival: f.nom });
         }
       }
     } catch (e) {
@@ -173,6 +184,7 @@ async function main() {
         erreurs.push(`${u} → ${e.message}`);
       }
     }
+    if (texte.length < 5000) await keepDiagnostic(`festival-${slug(f.nom)}`, firstHtml, erreurs.join(' '));
     festivals.push({ nom: f.nom, ville: f.ville, dates: f.dates, url: f.url, texte: texte.slice(0, 120000) });
     rapport.push({ nom: `Festival ${f.nom}`, nb: texte ? 1 : 0, methode: `${urls.length} page(s) lue(s)`, erreurs });
     console.log(`[festival] ${f.nom} : ${urls.length} page(s), ${texte.length} caractères`);
