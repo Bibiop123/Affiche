@@ -3,7 +3,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { extractCards, extractJsonLd, lineupLinks, norm, pageText } from './extract.mjs';
+import { extractCards, extractJsonLd, extractMuseesIsere, lineupLinks, norm, pageText } from './extract.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
@@ -29,9 +29,15 @@ async function fetchHtml(url, debugName) {
 const slug = (s) => norm(s).replace(/ /g, '-').slice(0, 50);
 
 // Données structurées + texte des cartes : on garde le plus complet des deux.
-function extractAll(html, url, today) {
+function extractAll(html, url, today, src = {}) {
+  if (src.lecteur === 'musees-isere') {
+    const evs = extractMuseesIsere(html, url);
+    return { evs, methode: 'lecteur musées Isère' };
+  }
   const ld = extractJsonLd(html, url);
-  const cards = extractCards(html, url, today);
+  let cards = extractCards(html, url, today, { lien: src.lien });
+  // Une expo s'étale sur une période : une carte avec une seule date n'en est pas une
+  if (src.type === 'expo') cards = cards.filter((e) => e.fin);
   if (cards.length <= ld.length) return { evs: ld, methode: ld.length ? 'données structurées' : 'rien trouvé' };
   const seen = new Set(ld.map((e) => norm(e.titre)));
   const merged = [...ld, ...cards.filter((e) => !seen.has(norm(e.titre)))];
@@ -68,12 +74,13 @@ async function collectCulture(cfg, today, min) {
   for (const src of cfg.culture || []) {
     let nb = 0;
     let methode = '';
+    let lastHtml = '';
     const erreurs = [];
     for (const [i, url] of src.urls.entries()) {
       try {
         const html = await fetchHtml(url, `culture-${slug(src.nom)}-${i + 1}`);
-        const { evs, methode: m } = extractAll(html, url, today);
-        if (!evs.length) await keepDiagnostic(`${slug(src.nom)}-${i + 1}`, html);
+        const { evs, methode: m } = extractAll(html, url, today, src);
+        lastHtml = html;
         methode = methode || m;
         for (const e of evs) {
           if (src.type === 'expo') {
@@ -95,6 +102,7 @@ async function collectCulture(cfg, today, min) {
       }
       await wait(1500);
     }
+    if (!nb) await keepDiagnostic(`culture-${slug(src.nom)}`, lastHtml, erreurs.join(' '));
     rapport.push({ nom: src.nom, type: src.type, nb, methode, erreurs });
     console.log(`[culture] ${src.nom} : ${nb} (${methode || 'aucune méthode'})`);
     erreurs.forEach((x) => console.log(`   ⚠ ${x}`));
@@ -129,12 +137,13 @@ async function main() {
   for (const src of cfg.agendas || []) {
     let nb = 0;
     let methode = '';
+    let lastHtml = '';
     const erreurs = [];
     for (const [i, url] of src.urls.entries()) {
       try {
         const html = await fetchHtml(url, `${slug(src.nom)}-${i + 1}`);
-        const { evs, methode: m } = extractAll(html, url, today);
-        if (!evs.length) await keepDiagnostic(`culture-${slug(src.nom)}-${i + 1}`, html);
+        const { evs, methode: m } = extractAll(html, url, today, src);
+        lastHtml = html;
         methode = methode || m;
         for (const e of evs) {
           if (e.date < min || e.date > max) continue;
@@ -149,6 +158,7 @@ async function main() {
       }
       await wait(1500);
     }
+    if (!nb) await keepDiagnostic(slug(src.nom), lastHtml, erreurs.join(' '));
     rapport.push({ nom: src.nom, nb, methode, erreurs });
     console.log(`[agenda] ${src.nom} : ${nb} évènements (${methode || 'aucune méthode'})`);
     erreurs.forEach((x) => console.log(`   ⚠ ${x}`));

@@ -1,12 +1,13 @@
 {
-  "_aide": "Liste des sources lues chaque nuit. Pour ajouter une source : copie un bloc, change le nom et les adresses. Rubrique 'culture' : type expo ou spectacle.",
+  "_aide": "Liste des sources lues chaque nuit. Pour ajouter une source : copie un bloc, change le nom et les adresses. Rubrique 'culture' : type expo ou spectacle. 'lien' (facultatif) : motif des adresses de pages d'évènement, pour ignorer les autres liens.",
   "agendas": [
     {
       "nom": "JDS – Concerts en Isère",
       "urls": [
         "https://www.jds.fr/isere/agenda/musique-et-concerts-96_B",
         "https://www.jds.fr/grenoble/agenda/musique-et-concerts-96_B"
-      ]
+      ],
+      "lien": "_A(?:[?#]|$)"
     },
     {
       "nom": "La Belle Électrique",
@@ -59,35 +60,40 @@
       "type": "expo",
       "urls": [
         "https://www.jds.fr/grenoble/agenda/expositions-471_B"
-      ]
+      ],
+      "lien": "_A(?:[?#]|$)"
     },
     {
       "nom": "Musées de l'Isère – Expositions",
       "type": "expo",
       "urls": [
         "https://musees.isere.fr/liste-expositions"
-      ]
+      ],
+      "lecteur": "musees-isere"
     },
     {
       "nom": "JDS – Théâtre à Grenoble",
       "type": "spectacle",
       "urls": [
         "https://www.jds.fr/grenoble/agenda/theatre-23_B"
-      ]
+      ],
+      "lien": "_A(?:[?#]|$)"
     },
     {
       "nom": "JDS – Danse à Grenoble",
       "type": "spectacle",
       "urls": [
         "https://www.jds.fr/grenoble/agenda/danse-35_B"
-      ]
+      ],
+      "lien": "_A(?:[?#]|$)"
     },
     {
       "nom": "JDS – Humour à Grenoble",
       "type": "spectacle",
       "urls": [
         "https://www.jds.fr/grenoble/agenda/humour-comedie-22_B"
-      ]
+      ],
+      "lien": "_A(?:[?#]|$)"
     },
     {
       "nom": "MC2 Grenoble",
