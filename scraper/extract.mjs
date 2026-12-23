@@ -2,6 +2,7 @@
 import * as cheerio from 'cheerio';
 
 const MOIS = {
+  jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9,
   janvier: 1, janv: 1, fevrier: 2, fevr: 2, fev: 2, mars: 3, avril: 4, avr: 4, mai: 5, juin: 6,
   juillet: 7, juil: 7, aout: 8, septembre: 9, sept: 9, octobre: 10, oct: 10, novembre: 11, nov: 11,
   decembre: 12, dec: 12,
@@ -101,7 +102,7 @@ export function findDate(text, today = new Date()) {
     return `${y}-${pad(m[2])}-${pad(m[1])}`;
   }
   const n = norm(text);
-  m = n.match(/\b(\d{1,2}) (janvier|janv|fevrier|fevr|fev|mars|avril|avr|mai|juin|juillet|juil|aout|septembre|sept|octobre|oct|novembre|nov|decembre|dec)\b(?: (\d{4}))?/);
+  m = n.match(/\b(\d{1,2}) (janvier|janv|jan|fevrier|fevr|fev|feb|mars|mar|avril|avr|apr|mai|may|juin|jun|juillet|juil|jul|aout|aug|septembre|sept|sep|octobre|oct|novembre|nov|decembre|dec)\b(?: (\d{4}))?/);
   if (m) {
     const mo = MOIS[m[2]];
     let y = m[3] ? Number(m[3]) : today.getFullYear();

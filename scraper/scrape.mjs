@@ -108,7 +108,20 @@ async function collectCulture(cfg, today, min) {
     erreurs.forEach((x) => console.log(`   ⚠ ${x}`));
   }
 
-  const all = [...items.values()];
+  // Même expo vue par deux sources (« Arcabas » / « Arcabas Rétrospective ») : on n'en garde qu'une
+  const all = [];
+  for (const x of items.values()) {
+    const nx = norm(x.titre);
+    const twin = all.find(
+      (y) => y.type === 'expo' && x.type === 'expo' && (y.fin || '') === (x.fin || '') &&
+        (norm(y.titre).startsWith(nx) || nx.startsWith(norm(y.titre)))
+    );
+    if (twin) {
+      for (const k of ['lieu', 'description', 'image']) if (!twin[k] && x[k]) twin[k] = x[k];
+      continue;
+    }
+    all.push(x);
+  }
   const out = {
     majLe: new Date().toISOString(),
     rapport,

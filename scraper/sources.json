@@ -12,8 +12,9 @@
     {
       "nom": "La Belle Électrique",
       "urls": [
-        "https://www.la-belle-electrique.com/fr"
-      ]
+        "https://www.la-belle-electrique.com/fr/programmation"
+      ],
+      "lien": "/fr/agenda/"
     }
   ],
   "festivals": [
@@ -99,8 +100,9 @@
       "nom": "MC2 Grenoble",
       "type": "spectacle",
       "urls": [
-        "https://www.mc2grenoble.fr/programmation/"
-      ]
+        "https://www.mc2grenoble.fr/agenda/"
+      ],
+      "lien": "/spectacle/"
     }
   ]
 }
